@@ -3,6 +3,7 @@
 #include "direction.h"
 #include "collision.h"
 #include <stdbool.h>
+#include "input.h"
 
 void player_init(Player *player, int32_t x, int32_t y) {
     //initial position

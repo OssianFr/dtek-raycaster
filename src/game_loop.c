@@ -1,17 +1,29 @@
 #include "timer.h"
 #include "game_loop.h"
+#include "player.h"
+#include "player.c"
+#include "map.h"
+#include "fixed.h"
+#include "input.h"
+#include "screen.c"
 //set a limit to prevent falling behind in updates 
 #define MAX_PENDING_TICKS 5
 
+Player player;
+Input inputs;
+
+void game_init() {
+    player_init(&player, INT_TO_F(mapStartX), INT_TO_F(mapStartY));
+}
+
 static void update_game(unsigned int delta_ms) {
-
-    //update player & enemy conditions, handle collisions and weapons, check for objectives 
-
-    (void)delta_ms;  //remove when logic is implemented
+    //update player & enemy conditions, handle collisions and weapons, check for objectives
+    get_inputs(&Inputs);
+    player_update(&player, &inputs, delta_ms);
 }
 
 static void render_frame(void) {
-    //integrate rendering
+    display_screen(&player);
 }
 
 void game_loop(void) {

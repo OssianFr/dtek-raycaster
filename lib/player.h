@@ -7,9 +7,6 @@
 #include <stdbool.h>
 #include "fixed.h"
 
-void player_take_damage(Player *player, int damage);
-bool player_is_alive(Player *player);
-
 typedef struct {
     int32_t x;
     int32_t y;
@@ -18,5 +15,8 @@ typedef struct {
     int direction_index;
     int health;
 } Player;
+
+void player_take_damage(Player *player, int damage);
+bool player_is_alive(Player *player);
 
 #endif
