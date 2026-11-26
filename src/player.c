@@ -23,7 +23,7 @@ void player_init(Player *player, int32_t x, int32_t y) {
 
 static void player_move(Player *player, unsigned int delta_ms, int movement) {
     //distance, 1000 because velocity is square/second
-    int32_t distance = (PLAYER_MOVE_SPEED * delta_ms) / 1000;
+    int32_t distance = (PLAYER_MOVE_SPEED * (int32_t)delta_ms) / 1000;
 
     distance = distance * movement;
 
@@ -76,18 +76,18 @@ void player_update(Player *player, Input *input, unsigned int delta_ms) {
     }
 
     if ((*input).rotate_left) {
-        rotation--;
+        rotation++;
     }
 
     if ((*input).rotate_right) {
-        rotation++;
+        rotation--;
     }
 
     if (movement != 0) {
         player_move(player, delta_ms, movement);
     }
 
-    if (rotation != -1) {
+    if (rotation != 0) {
         player_rotate(player, rotation);
     }
 }

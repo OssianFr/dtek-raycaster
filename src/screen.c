@@ -37,8 +37,8 @@ int32_t send_ray(int x) {
     map.y = F_TO_INT(player_pos.y);
 
     struct vector2D deltaDist; // Ray length from one x or y intersection to the next x or y intersection
-    deltaDist.x = (ray_dir.x == 0) ? 0xffffffff : abs(F_DIV(INT_TO_F(1), ray_dir.x));
-    deltaDist.y = (ray_dir.y == 0) ? 0xffffffff : abs(F_DIV(INT_TO_F(1), ray_dir.y));
+    deltaDist.x = (ray_dir.x == 0) ? INT32_MAX : abs(F_DIV(INT_TO_F(1), ray_dir.x));
+    deltaDist.y = (ray_dir.y == 0) ? INT32_MAX : abs(F_DIV(INT_TO_F(1), ray_dir.y));
     
     struct vector2D sideDist; // Ray length from current position to next x or y intersection with the map grid
     int32_t perpWallDist; // Used to calculate the ray length
@@ -47,19 +47,26 @@ int32_t send_ray(int x) {
     // int side; If the hit was a north/south or east/west wall. Stored as a field to be used when drawing
 
     // Calculate step and initial sideDist
-    if (ray_dir.x < 0) {
+    if (ray_dir.x == 0) {
+        step.x = 0;
+        sideDist.x = INT32_MAX;
+    } else if (ray_dir.x < 0) {
         step.x = -1;
-        sideDist.x = F_MUL(F_SUB(player_pos.x, map.x), deltaDist.x);
+        sideDist.x = F_MUL(F_SUB(player_pos.x, INT_TO_F(map.x)), deltaDist.x);
     } else {
         step.x = 1;
-        sideDist.x = F_MUL(F_SUB(F_ADD(map.x, INT_TO_F(1)), player_pos.x), deltaDist.x);
+        sideDist.x = F_MUL(F_SUB(F_ADD(INT_TO_F(map.x), INT_TO_F(1)), player_pos.x), deltaDist.x);
     }
-    if (ray_dir.y < 0) {
+
+    if (ray_dir.y == 0) {
+        step.y = 0;
+        sideDist.y = INT32_MAX;
+    } else if (ray_dir.y < 0) {
         step.y = -1;
-        sideDist.y = F_MUL(F_SUB(player_pos.y, map.y), deltaDist.y);
+        sideDist.y = F_MUL(F_SUB(player_pos.y, INT_TO_F(map.y)), deltaDist.y);
     } else {
         step.y = 1;
-        sideDist.y = F_MUL(F_SUB(F_ADD(map.y, INT_TO_F(1)), player_pos.y), deltaDist.y);
+        sideDist.y = F_MUL(F_SUB(F_ADD(INT_TO_F(map.y), INT_TO_F(1)), player_pos.y), deltaDist.y);
     }
 
     // DDA
@@ -115,6 +122,7 @@ void display_screen(Player *player) {
     camera_dir.y = (*player).dir_y;
     camera_plane.x = camera_dir.y;
     int32_t fov_scale_factor = F_DIV(INT_TO_F(2), INT_TO_F(3));
+    camera_plane.x = F_MUL(fov_scale_factor, -camera_dir.y);
     camera_plane.y = F_MUL(fov_scale_factor, camera_dir.x);
 
     // Paint whole screen black

@@ -15,7 +15,7 @@ Input inputs;
 
 void game_init() {
     inputs = (Input){0};
-    player_init(&player, INT_TO_F(mapStartX), INT_TO_F(mapStartY));
+    player_init(&player, INT_TO_F(mapStartX) + F_SCALE / 2, INT_TO_F(mapStartY) + F_SCALE / 2);
     timer_init();
 }
 

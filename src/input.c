@@ -1,7 +1,7 @@
 #include "input.h"
 
-#define move_forwards_sw 7
-#define move_backwards_sw 6
+#define move_forwards_sw 9
+#define move_backwards_sw 8
 #define rotate_left_sw 1
 #define rotate_right_sw 0
 
@@ -25,5 +25,5 @@ void get_inputs(Input *inputs) {
     (*inputs).move_backwards = (sw >> move_backwards_sw) & 0x1;
     (*inputs).rotate_left = (sw >> rotate_left_sw) & 0x1;
     (*inputs).rotate_right = (sw >> rotate_right_sw) & 0x1;
-    (*inputs).move_forwards = btn;
+    (*inputs).fire = btn;
 }

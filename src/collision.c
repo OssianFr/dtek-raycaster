@@ -4,12 +4,12 @@
 
 static bool is_within_map(int map_x, int map_y) {
     if (map_x < 0 || map_y < 0) {
-        return true;
+        return false;
     }
     if (map_x >= mapWidth || map_y >= mapHeight) {
-        return true;
+        return false;
     }
-    return false;
+    return true;
 }
 
 bool collision_is_wall(int32_t x, int32_t y) {
@@ -23,7 +23,7 @@ bool collision_is_wall(int32_t x, int32_t y) {
     if (!is_within_map(map_x, map_y)) {
         return true;
     }
-    return worldMap[map_y][map_x] == 1;
+    return worldMap[map_x][map_y] == 1;
 }
 
 bool collision_can_move(int32_t x, int32_t y, int32_t radius) {
