@@ -5,6 +5,7 @@
 #include "fixed.h"
 #include "input.h"
 #include "screen.h"
+#include "dtekv-lib.h"
 
 //set a limit to prevent falling behind in updates 
 #define MAX_PENDING_TICKS 5
@@ -15,6 +16,7 @@ Input inputs;
 void game_init() {
     inputs = (Input){0};
     player_init(&player, INT_TO_F(mapStartX), INT_TO_F(mapStartY));
+    timer_init();
 }
 
 static void update_game(unsigned int delta_ms) {

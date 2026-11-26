@@ -120,7 +120,7 @@ Disassembly of section .text:
  180:	ff010113          	addi	sp,sp,-16
  184:	00112623          	sw	ra,12(sp)
  188:	09d000ef          	jal	a24 <game_init>
- 18c:	0c5000ef          	jal	a50 <game_loop>
+ 18c:	0d9000ef          	jal	a64 <game_loop>
  190:	00c12083          	lw	ra,12(sp)
  194:	00000513          	li	a0,0
  198:	01010113          	addi	sp,sp,16
@@ -697,157 +697,157 @@ Disassembly of section .text:
 
 00000a24 <game_init>:
  a24:	000017b7          	lui	a5,0x1
- a28:	f1878793          	addi	a5,a5,-232 # f18 <inputs>
- a2c:	10000613          	li	a2,256
- a30:	01478513          	addi	a0,a5,20
- a34:	00060593          	mv	a1,a2
- a38:	0007a023          	sw	zero,0(a5)
- a3c:	0007a223          	sw	zero,4(a5)
- a40:	0007a423          	sw	zero,8(a5)
- a44:	0007a623          	sw	zero,12(a5)
- a48:	0007a823          	sw	zero,16(a5)
- a4c:	0880006f          	j	ad4 <player_init>
+ a28:	ff010113          	addi	sp,sp,-16
+ a2c:	f1878793          	addi	a5,a5,-232 # f18 <inputs>
+ a30:	10000613          	li	a2,256
+ a34:	00112623          	sw	ra,12(sp)
+ a38:	01478513          	addi	a0,a5,20
+ a3c:	00060593          	mv	a1,a2
+ a40:	0007a023          	sw	zero,0(a5)
+ a44:	0007a223          	sw	zero,4(a5)
+ a48:	0007a423          	sw	zero,8(a5)
+ a4c:	0007a623          	sw	zero,12(a5)
+ a50:	0007a823          	sw	zero,16(a5)
+ a54:	094000ef          	jal	ae8 <player_init>
+ a58:	00c12083          	lw	ra,12(sp)
+ a5c:	01010113          	addi	sp,sp,16
+ a60:	3b00006f          	j	e10 <timer_init>
 
-00000a50 <game_loop>:
- a50:	fe010113          	addi	sp,sp,-32
- a54:	01212823          	sw	s2,16(sp)
- a58:	01312623          	sw	s3,12(sp)
- a5c:	01412423          	sw	s4,8(sp)
- a60:	01512223          	sw	s5,4(sp)
- a64:	00112e23          	sw	ra,28(sp)
- a68:	00812c23          	sw	s0,24(sp)
- a6c:	00912a23          	sw	s1,20(sp)
- a70:	00001937          	lui	s2,0x1
- a74:	400000ef          	jal	e74 <timer_get_ticks>
- a78:	00001a37          	lui	s4,0x1
- a7c:	00050993          	mv	s3,a0
- a80:	f1890913          	addi	s2,s2,-232 # f18 <inputs>
- a84:	f2ca0a13          	addi	s4,s4,-212 # f2c <player>
- a88:	00500a93          	li	s5,5
- a8c:	3e8000ef          	jal	e74 <timer_get_ticks>
- a90:	00050493          	mv	s1,a0
- a94:	41350433          	sub	s0,a0,s3
- a98:	ff350ae3          	beq	a0,s3,a8c <game_loop+0x3c>
- a9c:	008af463          	bgeu	s5,s0,aa4 <game_loop+0x54>
- aa0:	00500413          	li	s0,5
- aa4:	00090513          	mv	a0,s2
- aa8:	f18ff0ef          	jal	1c0 <get_inputs>
- aac:	00090593          	mv	a1,s2
- ab0:	000a0513          	mv	a0,s4
- ab4:	01400613          	li	a2,20
- ab8:	fff40413          	addi	s0,s0,-1
- abc:	068000ef          	jal	b24 <player_update>
- ac0:	fe0412e3          	bnez	s0,aa4 <game_loop+0x54>
+00000a64 <game_loop>:
+ a64:	fe010113          	addi	sp,sp,-32
+ a68:	01212823          	sw	s2,16(sp)
+ a6c:	01312623          	sw	s3,12(sp)
+ a70:	01412423          	sw	s4,8(sp)
+ a74:	01512223          	sw	s5,4(sp)
+ a78:	00112e23          	sw	ra,28(sp)
+ a7c:	00812c23          	sw	s0,24(sp)
+ a80:	00912a23          	sw	s1,20(sp)
+ a84:	00001937          	lui	s2,0x1
+ a88:	3ec000ef          	jal	e74 <timer_get_ticks>
+ a8c:	00001a37          	lui	s4,0x1
+ a90:	00050993          	mv	s3,a0
+ a94:	f1890913          	addi	s2,s2,-232 # f18 <inputs>
+ a98:	f2ca0a13          	addi	s4,s4,-212 # f2c <player>
+ a9c:	00500a93          	li	s5,5
+ aa0:	3d4000ef          	jal	e74 <timer_get_ticks>
+ aa4:	00050493          	mv	s1,a0
+ aa8:	41350433          	sub	s0,a0,s3
+ aac:	ff350ae3          	beq	a0,s3,aa0 <game_loop+0x3c>
+ ab0:	008af463          	bgeu	s5,s0,ab8 <game_loop+0x54>
+ ab4:	00500413          	li	s0,5
+ ab8:	00090513          	mv	a0,s2
+ abc:	f04ff0ef          	jal	1c0 <get_inputs>
+ ac0:	00090593          	mv	a1,s2
  ac4:	000a0513          	mv	a0,s4
- ac8:	de9ff0ef          	jal	8b0 <display_screen>
- acc:	00048993          	mv	s3,s1
- ad0:	fbdff06f          	j	a8c <game_loop+0x3c>
+ ac8:	01400613          	li	a2,20
+ acc:	fff40413          	addi	s0,s0,-1
+ ad0:	068000ef          	jal	b38 <player_update>
+ ad4:	fe0412e3          	bnez	s0,ab8 <game_loop+0x54>
+ ad8:	000a0513          	mv	a0,s4
+ adc:	dd5ff0ef          	jal	8b0 <display_screen>
+ ae0:	00048993          	mv	s3,s1
+ ae4:	fbdff06f          	j	aa0 <game_loop+0x3c>
 
-00000ad4 <player_init>:
- ad4:	10000713          	li	a4,256
- ad8:	06400793          	li	a5,100
- adc:	00052823          	sw	zero,16(a0)
- ae0:	00052623          	sw	zero,12(a0)
- ae4:	00b52023          	sw	a1,0(a0)
- ae8:	00c52223          	sw	a2,4(a0)
- aec:	00e52423          	sw	a4,8(a0)
- af0:	00f52a23          	sw	a5,20(a0)
- af4:	00008067          	ret
+00000ae8 <player_init>:
+ ae8:	10000713          	li	a4,256
+ aec:	06400793          	li	a5,100
+ af0:	00052823          	sw	zero,16(a0)
+ af4:	00052623          	sw	zero,12(a0)
+ af8:	00b52023          	sw	a1,0(a0)
+ afc:	00c52223          	sw	a2,4(a0)
+ b00:	00e52423          	sw	a4,8(a0)
+ b04:	00f52a23          	sw	a5,20(a0)
+ b08:	00008067          	ret
 
-00000af8 <player_take_damage>:
- af8:	00b05e63          	blez	a1,b14 <player_take_damage+0x1c>
- afc:	01452783          	lw	a5,20(a0)
- b00:	40b785b3          	sub	a1,a5,a1
- b04:	fff5c793          	not	a5,a1
- b08:	41f7d793          	srai	a5,a5,0x1f
- b0c:	00f5f5b3          	and	a1,a1,a5
- b10:	00b52a23          	sw	a1,20(a0)
- b14:	00008067          	ret
+00000b0c <player_take_damage>:
+ b0c:	00b05e63          	blez	a1,b28 <player_take_damage+0x1c>
+ b10:	01452783          	lw	a5,20(a0)
+ b14:	40b785b3          	sub	a1,a5,a1
+ b18:	fff5c793          	not	a5,a1
+ b1c:	41f7d793          	srai	a5,a5,0x1f
+ b20:	00f5f5b3          	and	a1,a1,a5
+ b24:	00b52a23          	sw	a1,20(a0)
+ b28:	00008067          	ret
 
-00000b18 <player_is_alive>:
- b18:	01452503          	lw	a0,20(a0)
- b1c:	00a02533          	sgtz	a0,a0
- b20:	00008067          	ret
+00000b2c <player_is_alive>:
+ b2c:	01452503          	lw	a0,20(a0)
+ b30:	00a02533          	sgtz	a0,a0
+ b34:	00008067          	ret
 
-00000b24 <player_update>:
- b24:	0005a703          	lw	a4,0(a1)
- b28:	0045a803          	lw	a6,4(a1)
- b2c:	fe010113          	addi	sp,sp,-32
- b30:	00112e23          	sw	ra,28(sp)
- b34:	00050693          	mv	a3,a0
- b38:	00e037b3          	snez	a5,a4
- b3c:	00080663          	beqz	a6,b48 <player_update+0x24>
- b40:	00173793          	seqz	a5,a4
- b44:	40f007b3          	neg	a5,a5
- b48:	0085a503          	lw	a0,8(a1)
- b4c:	00c5a703          	lw	a4,12(a1)
- b50:	06051a63          	bnez	a0,bc4 <player_update+0xa0>
- b54:	14071e63          	bnez	a4,cb0 <player_update+0x18c>
- b58:	06079c63          	bnez	a5,bd0 <player_update+0xac>
- b5c:	0106a603          	lw	a2,16(a3)
- b60:	888897b7          	lui	a5,0x88889
- b64:	88978793          	addi	a5,a5,-1911 # 88888889 <_stack_end+0x887872dd>
- b68:	00c70733          	add	a4,a4,a2
- b6c:	07870713          	addi	a4,a4,120
- b70:	02f717b3          	mulh	a5,a4,a5
- b74:	41f75593          	srai	a1,a4,0x1f
- b78:	00001637          	lui	a2,0x1
- b7c:	06460613          	addi	a2,a2,100 # 1064 <direction_x>
- b80:	00e787b3          	add	a5,a5,a4
- b84:	4067d793          	srai	a5,a5,0x6
- b88:	40b787b3          	sub	a5,a5,a1
- b8c:	00479593          	slli	a1,a5,0x4
- b90:	40f587b3          	sub	a5,a1,a5
- b94:	00379793          	slli	a5,a5,0x3
- b98:	40f707b3          	sub	a5,a4,a5
- b9c:	00279713          	slli	a4,a5,0x2
- ba0:	00e60733          	add	a4,a2,a4
- ba4:	00072603          	lw	a2,0(a4)
- ba8:	1e072703          	lw	a4,480(a4)
- bac:	00f6a823          	sw	a5,16(a3)
- bb0:	00c6a423          	sw	a2,8(a3)
- bb4:	00e6a623          	sw	a4,12(a3)
- bb8:	01c12083          	lw	ra,28(sp)
- bbc:	02010113          	addi	sp,sp,32
- bc0:	00008067          	ret
- bc4:	0c070e63          	beqz	a4,ca0 <player_update+0x17c>
- bc8:	00000713          	li	a4,0
- bcc:	f80788e3          	beqz	a5,b5c <player_update+0x38>
- bd0:	00812c23          	sw	s0,24(sp)
- bd4:	00161513          	slli	a0,a2,0x1
- bd8:	00c50533          	add	a0,a0,a2
- bdc:	10625637          	lui	a2,0x10625
- be0:	dd360613          	addi	a2,a2,-557 # 10624dd3 <_stack_end+0x10523827>
- be4:	00851513          	slli	a0,a0,0x8
- be8:	02c53533          	mulhu	a0,a0,a2
- bec:	0086a803          	lw	a6,8(a3)
- bf0:	00c6a303          	lw	t1,12(a3)
- bf4:	0006a883          	lw	a7,0(a3)
- bf8:	0046a583          	lw	a1,4(a3)
- bfc:	03300613          	li	a2,51
- c00:	00e12623          	sw	a4,12(sp)
- c04:	00d12423          	sw	a3,8(sp)
- c08:	00655513          	srli	a0,a0,0x6
- c0c:	02a787b3          	mul	a5,a5,a0
- c10:	03078533          	mul	a0,a5,a6
- c14:	026787b3          	mul	a5,a5,t1
- c18:	41f55813          	srai	a6,a0,0x1f
- c1c:	0ff87813          	zext.b	a6,a6
- c20:	00a80833          	add	a6,a6,a0
- c24:	40885813          	srai	a6,a6,0x8
- c28:	01180833          	add	a6,a6,a7
- c2c:	00080513          	mv	a0,a6
- c30:	01012223          	sw	a6,4(sp)
- c34:	41f7d893          	srai	a7,a5,0x1f
- c38:	0ff8f893          	zext.b	a7,a7
- c3c:	00f887b3          	add	a5,a7,a5
+00000b38 <player_update>:
+ b38:	0005a783          	lw	a5,0(a1)
+ b3c:	0045a703          	lw	a4,4(a1)
+ b40:	fe010113          	addi	sp,sp,-32
+ b44:	00112e23          	sw	ra,28(sp)
+ b48:	00050693          	mv	a3,a0
+ b4c:	00f03833          	snez	a6,a5
+ b50:	00070663          	beqz	a4,b5c <player_update+0x24>
+ b54:	0017b813          	seqz	a6,a5
+ b58:	41000833          	neg	a6,a6
+ b5c:	0085a783          	lw	a5,8(a1)
+ b60:	00c5a703          	lw	a4,12(a1)
+ b64:	06079a63          	bnez	a5,bd8 <player_update+0xa0>
+ b68:	14071463          	bnez	a4,cb0 <player_update+0x178>
+ b6c:	06081c63          	bnez	a6,be4 <player_update+0xac>
+ b70:	0106a603          	lw	a2,16(a3)
+ b74:	888897b7          	lui	a5,0x88889
+ b78:	88978793          	addi	a5,a5,-1911 # 88888889 <_stack_end+0x887872dd>
+ b7c:	00c70733          	add	a4,a4,a2
+ b80:	07870713          	addi	a4,a4,120
+ b84:	02f717b3          	mulh	a5,a4,a5
+ b88:	41f75593          	srai	a1,a4,0x1f
+ b8c:	00001637          	lui	a2,0x1
+ b90:	06460613          	addi	a2,a2,100 # 1064 <direction_x>
+ b94:	00e787b3          	add	a5,a5,a4
+ b98:	4067d793          	srai	a5,a5,0x6
+ b9c:	40b787b3          	sub	a5,a5,a1
+ ba0:	00479593          	slli	a1,a5,0x4
+ ba4:	40f587b3          	sub	a5,a1,a5
+ ba8:	00379793          	slli	a5,a5,0x3
+ bac:	40f707b3          	sub	a5,a4,a5
+ bb0:	00279713          	slli	a4,a5,0x2
+ bb4:	00e60733          	add	a4,a2,a4
+ bb8:	00072603          	lw	a2,0(a4)
+ bbc:	1e072703          	lw	a4,480(a4)
+ bc0:	00f6a823          	sw	a5,16(a3)
+ bc4:	00c6a423          	sw	a2,8(a3)
+ bc8:	00e6a623          	sw	a4,12(a3)
+ bcc:	01c12083          	lw	ra,28(sp)
+ bd0:	02010113          	addi	sp,sp,32
+ bd4:	00008067          	ret
+ bd8:	0c070463          	beqz	a4,ca0 <player_update+0x168>
+ bdc:	00000713          	li	a4,0
+ be0:	f80808e3          	beqz	a6,b70 <player_update+0x38>
+ be4:	00812c23          	sw	s0,24(sp)
+ be8:	00161793          	slli	a5,a2,0x1
+ bec:	00c787b3          	add	a5,a5,a2
+ bf0:	10625637          	lui	a2,0x10625
+ bf4:	dd360613          	addi	a2,a2,-557 # 10624dd3 <_stack_end+0x10523827>
+ bf8:	00879793          	slli	a5,a5,0x8
+ bfc:	02c7b7b3          	mulhu	a5,a5,a2
+ c00:	0086a503          	lw	a0,8(a3)
+ c04:	00c6a303          	lw	t1,12(a3)
+ c08:	0006a883          	lw	a7,0(a3)
+ c0c:	0046a583          	lw	a1,4(a3)
+ c10:	03300613          	li	a2,51
+ c14:	00e12623          	sw	a4,12(sp)
+ c18:	00d12423          	sw	a3,8(sp)
+ c1c:	0067d793          	srli	a5,a5,0x6
+ c20:	030787b3          	mul	a5,a5,a6
+ c24:	00879793          	slli	a5,a5,0x8
+ c28:	02a78833          	mul	a6,a5,a0
+ c2c:	026787b3          	mul	a5,a5,t1
+ c30:	40885813          	srai	a6,a6,0x8
+ c34:	01180833          	add	a6,a6,a7
+ c38:	00080513          	mv	a0,a6
+ c3c:	01012223          	sw	a6,4(sp)
  c40:	4087d793          	srai	a5,a5,0x8
  c44:	00b78433          	add	s0,a5,a1
  c48:	0d8000ef          	jal	d20 <collision_can_move>
  c4c:	00412803          	lw	a6,4(sp)
  c50:	00812683          	lw	a3,8(sp)
  c54:	00c12703          	lw	a4,12(sp)
- c58:	06051063          	bnez	a0,cb8 <player_update+0x194>
+ c58:	06051063          	bnez	a0,cb8 <player_update+0x180>
  c5c:	0006a803          	lw	a6,0(a3)
  c60:	00080513          	mv	a0,a6
  c64:	03300613          	li	a2,51
@@ -857,22 +857,22 @@ Disassembly of section .text:
  c74:	0ac000ef          	jal	d20 <collision_can_move>
  c78:	00412703          	lw	a4,4(sp)
  c7c:	00812683          	lw	a3,8(sp)
- c80:	00050463          	beqz	a0,c88 <player_update+0x164>
+ c80:	00050463          	beqz	a0,c88 <player_update+0x150>
  c84:	0086a223          	sw	s0,4(a3)
  c88:	fff00793          	li	a5,-1
  c8c:	01812403          	lw	s0,24(sp)
- c90:	ecf716e3          	bne	a4,a5,b5c <player_update+0x38>
+ c90:	eef710e3          	bne	a4,a5,b70 <player_update+0x38>
  c94:	01c12083          	lw	ra,28(sp)
  c98:	02010113          	addi	sp,sp,32
  c9c:	00008067          	ret
- ca0:	f0078ce3          	beqz	a5,bb8 <player_update+0x94>
+ ca0:	f20806e3          	beqz	a6,bcc <player_update+0x94>
  ca4:	00812c23          	sw	s0,24(sp)
  ca8:	fff00713          	li	a4,-1
- cac:	f29ff06f          	j	bd4 <player_update+0xb0>
+ cac:	f3dff06f          	j	be8 <player_update+0xb0>
  cb0:	00100713          	li	a4,1
- cb4:	ea5ff06f          	j	b58 <player_update+0x34>
+ cb4:	eb9ff06f          	j	b6c <player_update+0x34>
  cb8:	0106a023          	sw	a6,0(a3)
- cbc:	fa5ff06f          	j	c60 <player_update+0x13c>
+ cbc:	fa5ff06f          	j	c60 <player_update+0x128>
 
 00000cc0 <collision_is_wall>:
  cc0:	00b567b3          	or	a5,a0,a1
