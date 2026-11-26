@@ -1,11 +1,11 @@
 #include "timer.h"
 #include "game_loop.h"
 #include "player.h"
-#include "player.c"
-#include "map.h"
+#include "worldMap.h"
 #include "fixed.h"
 #include "input.h"
-#include "screen.c"
+#include "screen.h"
+
 //set a limit to prevent falling behind in updates 
 #define MAX_PENDING_TICKS 5
 
@@ -13,12 +13,13 @@ Player player;
 Input inputs;
 
 void game_init() {
+    inputs = (Input){0};
     player_init(&player, INT_TO_F(mapStartX), INT_TO_F(mapStartY));
 }
 
 static void update_game(unsigned int delta_ms) {
     //update player & enemy conditions, handle collisions and weapons, check for objectives
-    get_inputs(&Inputs);
+    get_inputs(&inputs);
     player_update(&player, &inputs, delta_ms);
 }
 

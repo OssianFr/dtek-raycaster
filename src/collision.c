@@ -1,14 +1,15 @@
 #include "collision.h"
+#include "worldMap.h"
 //#include "map.h"  NEED MAP FILE
 
 static bool is_within_map(int map_x, int map_y) {
     if (map_x < 0 || map_y < 0) {
         return true;
     }
-
-    if (map_x >= "MAP_WIDTH" || map_y >= "MAP_HEIGHT") {
+    if (map_x >= mapWidth || map_y >= mapHeight) {
         return true;
     }
+    return false;
 }
 
 bool collision_is_wall(int32_t x, int32_t y) {
@@ -22,7 +23,7 @@ bool collision_is_wall(int32_t x, int32_t y) {
     if (!is_within_map(map_x, map_y)) {
         return true;
     }
-    return map[map_y][map_x] == 1;
+    return worldMap[map_y][map_x] == 1;
 }
 
 bool collision_can_move(int32_t x, int32_t y, int32_t radius) {

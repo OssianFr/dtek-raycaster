@@ -1,12 +1,7 @@
+#include "screen.h"
 #include "worldMap.h"
 #include "fixed.h"
 #include "player.h"
-
-#define screenWidth 320
-#define screenHeight 240
-#define backgroundColor 0x00
-#define primaryColor 0xff
-#define secondaryColor 0b110110110
 
 volatile char *VGA = (volatile char*) 0x08000000;
 int side;
@@ -119,7 +114,7 @@ void display_screen(Player *player) {
     camera_dir.x = (*player).dir_x;
     camera_dir.y = (*player).dir_y;
     camera_plane.x = camera_dir.y;
-    int32_t fov_scale_factor = F_DIV(F(2), F(3));
+    int32_t fov_scale_factor = F_DIV(INT_TO_F(2), INT_TO_F(3));
     camera_plane.y = F_MUL(fov_scale_factor, camera_dir.x);
 
     // Paint whole screen black
