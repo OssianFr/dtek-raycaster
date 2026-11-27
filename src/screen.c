@@ -2,6 +2,7 @@
 #include "worldMap.h"
 #include "fixed.h"
 #include "player.h"
+#include "dtekv-lib.h"
 
 #define VGA_buf1 ((volatile char *)0x08000000)
 #define VGA_buf2 (VGA_buf1 + (screenWidth * screenHeight * bytesPerPixel))
@@ -145,14 +146,16 @@ void display_screen(Player *player) {
         drawLine(i, send_ray(i));
     }
 
-    // Switch buffers
+    // Swap buffers. Any write to buffer triggers a swap with back_buffer
     *back_buf = (unsigned int)((draw_buf == 1) ? VGA_buf1 : VGA_buf2);
+    *buf = 0;
 
-    // Wait for switch to finish
+    // Wait for swap to finish
     while(1) {
         if ((*stat_ctrl & 1) == 0) break;
     }
 
+    // Track current buffer to draw on
     if (draw_buf == 1) draw_buf = 2;
     else               draw_buf = 1;
 }
