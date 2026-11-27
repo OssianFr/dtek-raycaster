@@ -42,7 +42,7 @@ static void player_move(Player *player, unsigned int delta_ms, int movement) {
 
 static void player_rotate(Player *player, int rotation){
     // add NUM_DIRECTIONS to avoid negative indices when rotating left
-    (*player).direction_index = ((*player).direction_index + rotation + NUM_DIRECTIONS) % NUM_DIRECTIONS;
+    (*player).direction_index = ((*player).direction_index - rotation + NUM_DIRECTIONS) % NUM_DIRECTIONS;
     
     (*player).dir_x = direction_x[(*player).direction_index];
     (*player).dir_y = direction_y[(*player).direction_index];

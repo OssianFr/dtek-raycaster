@@ -3,7 +3,14 @@
 #include "fixed.h"
 #include "player.h"
 
-volatile char *VGA = (volatile char*) 0x08000000;
+#define VGA_buf1 ((volatile char *)0x08000000)
+#define VGA_buf2 (VGA_buf1 + (screenWidth * screenHeight * bytesPerPixel))
+#define buf ((volatile unsigned int *)0x04000100)
+#define back_buf (buf + 1)
+#define stat_ctrl (buf + 3)
+
+int draw_buf = 2;
+
 int side;
 
 struct vector2D {
@@ -108,10 +115,17 @@ void drawLine(int x, int32_t perpWallDist) {
     // Chose the color
     int color = (side == 0) ? primaryColor : secondaryColor;
 
-    // Draw the line
+    // Draw the line in the current buffer
+    volatile char *VGA = (draw_buf == 1) ? VGA_buf1 : VGA_buf2;
+
     for (int i = drawStart; i < drawEnd; i++) {
-        VGA[(i * 320) + x] = color;
+        VGA[(i * screenWidth) + x] = color;
     }
+}
+
+void reset_buf(void) {
+    volatile char *VGA = (draw_buf == 1) ? VGA_buf1 : VGA_buf2;
+    for (int i = 0; i < screenWidth * screenHeight; i++) VGA[i] = backgroundColor;
 }
 
 void display_screen(Player *player) {
@@ -120,16 +134,25 @@ void display_screen(Player *player) {
     player_pos.y = (*player).y;
     camera_dir.x = (*player).dir_x;
     camera_dir.y = (*player).dir_y;
-    camera_plane.x = camera_dir.y;
     int32_t fov_scale_factor = F_DIV(INT_TO_F(2), INT_TO_F(3));
     camera_plane.x = F_MUL(fov_scale_factor, -camera_dir.y);
     camera_plane.y = F_MUL(fov_scale_factor, camera_dir.x);
 
-    // Paint whole screen black
-    for (int i = 0; i < screenWidth * 2 * screenHeight; i++) VGA[i] = backgroundColor;
+    // Paint walls in back-buffer with raycasting
+    reset_buf();
 
-    // Paint walls with raycasting
     for (int i = 0; i < screenWidth; i++) {
         drawLine(i, send_ray(i));
     }
+
+    // Switch buffers
+    *back_buf = (unsigned int)((draw_buf == 1) ? VGA_buf1 : VGA_buf2);
+
+    // Wait for switch to finish
+    while(1) {
+        if ((*stat_ctrl & 1) == 0) break;
+    }
+
+    if (draw_buf == 1) draw_buf = 2;
+    else               draw_buf = 1;
 }
