@@ -6,6 +6,7 @@
 #include "input.h"
 #include "screen.h"
 #include "enemy.h"
+#include "weapons.h"
 #include "dtekv-lib.h"
 
 //set a limit to prevent falling behind in updates 
@@ -14,18 +15,21 @@
 Player player;
 Input inputs;
 Enemy enemy;
+Weapon weapon;
 
 void game_init() {
     inputs = (Input){0};
     player_init(&player, INT_TO_F(mapStartX) + F_SCALE / 2, INT_TO_F(mapStartY) + F_SCALE / 2);
     enemy_init(&enemy, INT_TO_F(6) + F_SCALE / 2, INT_TO_F(6) + F_SCALE / 2);
     timer_init();
+    weapon_init(&weapon);
 }
 
 static void update_game(unsigned int delta_ms) {
     //update player & enemy conditions, handle collisions and weapons, check for objectives
     get_inputs(&inputs);
     player_update(&player, &inputs, delta_ms);
+    weapon_update(&weapon, &player, &enemy, &inputs.fire, delta_ms);
     enemy_update(&enemy, &player, delta_ms);
 }
 
