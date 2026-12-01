@@ -24,6 +24,7 @@ void enemy_init(Enemy *enemy, int32_t x, int32_t y) {
     (*enemy).has_target = false;
 
     (*enemy).attack_cooldown = 0;
+    (*enemy).stun_timer = 0;
 }
 
 void enemy_take_damage(Enemy *enemy, int damage) {
@@ -36,7 +37,7 @@ void enemy_take_damage(Enemy *enemy, int damage) {
     if ((*enemy).health < 0) {
         (*enemy).health = 0;
     }
-
+    (*enemy).stun_timer = ENEMY_STUN_DURATION;
 }
 
 bool enemy_is_alive(Enemy *enemy) {
@@ -234,6 +235,15 @@ void enemy_update(Enemy *enemy, Player *player, unsigned delta_ms) {
         (*enemy).attack_cooldown -= delta_ms;
     } else {
         (*enemy).attack_cooldown = 0;
+    }
+
+    if ((*enemy).stun_timer > 0) {
+        if ((*enemy).stun_timer > delta_ms) {
+            (*enemy).stun_timer -= delta_ms;
+        } else {
+            (*enemy).stun_timer = 0;
+        }
+        return;
     }
 
     // Move towards player if not touching

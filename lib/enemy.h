@@ -9,6 +9,7 @@
 #define ENEMY_RADIUS 51 //approx .2 tiles in q24.8: CHANGE LATER IF NEEDED
 #define ENEMY_ATTACK_COOLDOWN 1000
 #define ENEMY_DAMAGE 10
+#define ENEMY_STUN_DURATION 1000 //check in testing if 1000 is ok
 
 typedef struct {
     int32_t x;
@@ -19,7 +20,7 @@ typedef struct {
     int32_t target_y;
     bool has_target;
 
-    unsigned int path_cooldown;
+    unsigned int stun_timer;
 } Enemy;
 
 void enemy_init(Enemy *enemy, int32_t x, int32_t y);
