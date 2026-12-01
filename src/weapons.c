@@ -8,9 +8,6 @@ void weapon_init(Weapon *weapon) {
 }
 
 static bool hits_enemy(Enemy *enemy, int32_t x, int32_t y) {
-    if (!enemy_is_alive(enemy)) {
-        return false;
-    }
 
     int32_t dx = x - (*enemy).x;
     int32_t dy = y - (*enemy).y;
@@ -33,7 +30,7 @@ static void weapon_fire(Player *player, Enemy *enemy) {
         }
 
         if(hits_enemy(enemy, x, y)) {
-            enemy_take_damage(enemy, WEAPON_DAMAGE);
+            enemy_stun(enemy);
             return;
         }
     }

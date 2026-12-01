@@ -7,7 +7,7 @@
 #include "enemy.h"
 
 #define WEAPON_DAMAGE 20
-#define WEAPON_FIRE_COOLDOWN 1500
+#define WEAPON_FIRE_COOLDOWN 5000
 #define WEAPON_RANGE INT_TO_F(8)
 #define WEAPON_RAY_STEP 8
 

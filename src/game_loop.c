@@ -19,20 +19,31 @@ Input inputs;
 Enemy enemy;
 Weapon weapon;
 
+
 void game_init() {
+    game_state = PLAYING;
     inputs = (Input){0};
     player_init(&player, INT_TO_F(mapStartX) + F_SCALE / 2, INT_TO_F(mapStartY) + F_SCALE / 2);
     enemy_init(&enemy, INT_TO_F(6) + F_SCALE / 2, INT_TO_F(6) + F_SCALE / 2);
-    timer_init();
     weapon_init(&weapon);
+    timer_init();
 }
 
 static void update_game(unsigned int delta_ms) {
+
+    // Stop gameplay if the game has ended
+    if (game_state != PLAYING) {
+        return;
+    }
+
     //update player & enemy conditions, handle collisions and weapons, check for objectives
     get_inputs(&inputs);
     player_update(&player, &inputs, delta_ms);
-    weapon_update(&weapon, &player, &enemy, &inputs.fire, delta_ms);
+    weapon_update(&weapon, &player, &enemy, inputs.fire, delta_ms);
     enemy_update(&enemy, &player, delta_ms);
+
+    // Check win and loss conditions
+    game_state = game_state_update(&player);
 }
 
 static void render_frame(void) {

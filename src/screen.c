@@ -161,7 +161,7 @@ void drawScaledSprite(volatile char *VGA, int x, int y, int32_t scale_factor, in
 }
 
 // Draw an enemy at a specific position on the map
-void draw_enemy(vector2D enemy_pos) {
+void draw_enemy(struct vector2D enemy_pos) {
     
 }
 

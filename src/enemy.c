@@ -15,9 +15,6 @@ void enemy_init(Enemy *enemy, int32_t x, int32_t y) {
     (*enemy).x = x;
     (*enemy).y = y;
 
-    //initial health
-    (*enemy).health = ENEMY_MAX_HEALTH;
-
     //movement against target
     (*enemy).target_x = x;
     (*enemy).target_y = y;
@@ -27,21 +24,8 @@ void enemy_init(Enemy *enemy, int32_t x, int32_t y) {
     (*enemy).stun_timer = 0;
 }
 
-void enemy_take_damage(Enemy *enemy, int damage) {
-    if (damage <= 0) {
-        return;
-    }
-
-    (*enemy).health -= damage;
-
-    if ((*enemy).health < 0) {
-        (*enemy).health = 0;
-    }
+void enemy_stun(Enemy *enemy) {
     (*enemy).stun_timer = ENEMY_STUN_DURATION;
-}
-
-bool enemy_is_alive(Enemy *enemy) {
-    return (*enemy).health > 0;
 }
 
 static bool tile_is_open(int x, int y) {
@@ -225,8 +209,8 @@ static void enemy_chase(Enemy *enemy, Player *player, unsigned int delta_ms) {
 
 void enemy_update(Enemy *enemy, Player *player, unsigned delta_ms) {
 
-    //dead enemy cannot move
-    if (!enemy_is_alive(enemy) || !player_is_alive(player)) {
+    //stop enemy if player is dead
+    if (!player_is_alive(player)) {
         return;
     } 
 
