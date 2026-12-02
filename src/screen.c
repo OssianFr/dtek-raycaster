@@ -13,6 +13,8 @@
 
 int draw_buf = 2;
 int side;
+int32_t fov_scale_factor = F_DIV(INT_TO_F(2), INT_TO_F(3));
+int32_t line_depths[screenWidth];
 
 struct vector2D {
     int32_t x;
@@ -22,6 +24,7 @@ struct vector2D {
 struct vector2D player_pos;
 struct vector2D camera_dir;
 struct vector2D camera_plane;
+struct vector2D enemy_pos;
 
 int32_t abs(int32_t x) {
     return (x > 0) ? x : -x;
@@ -100,21 +103,24 @@ int32_t send_ray(int x) {
     if (side == 0) perpWallDist = (F_SUB(sideDist.x, deltaDist.x));
     else           perpWallDist = (F_SUB(sideDist.y, deltaDist.y));
 
+    // Store perpendicular wall distance to later determine if sprites are in front of walls or not
+    line_depths[x] = perpWallDist;
+
     return perpWallDist;
 }
 
 // Draw a vertical line at x-coordinate x with a height proportional to perpWallDist
-void drawLine(volatile char *VGA, int x, int32_t perpWallDist) {
+void draw_line(volatile char *VGA, int x, int32_t perpWallDist) {
     // The height of the line to draw on screen
     int lineHeight = F_TO_INT(F_DIV(INT_TO_F(screenHeight), perpWallDist));
     // Where to start and where to stop drawing
     int drawStart = (screenHeight / 2) - (lineHeight / 2);
     if (drawStart < 0) drawStart = 0;
     int drawEnd = (screenHeight / 2) + (lineHeight / 2);
-    if (drawEnd > screenHeight) drawEnd = screenHeight - 1;
+    if (drawEnd > screenHeight) drawEnd = screenHeight;
 
     // Chose the color
-    int color = (side == 0) ? primaryColor : secondaryColor;
+    int color = (side == 0) ? wallColor : wallShadedColor;
 
     // Draw the line in the current buffer
     for (int i = drawStart; i < drawEnd; i++) {
@@ -122,52 +128,111 @@ void drawLine(volatile char *VGA, int x, int32_t perpWallDist) {
     }
 }
 
-// Draw a pixel at coordinate (x, y)
-void drawPixel(volatile char *VGA, int x, int y, uint8_t color) {
-    if (x < 0 || x >= screenWidth) return;
-    if (y < 0 || y >= screenHeight) return;
-    VGA[x + (screenWidth * y)] = color;
-}
-
 // Draw a sprite with resolution width * height with top left corner at coordinates (x, y)
-void drawSprite(volatile char *VGA, int x, int y, int width, int height, const uint8_t (*sprite)[width]) {
+// transparent argument is the color to be considered transparent
+void draw_sprite(volatile char *VGA, int x, int y, int width, int height, const uint8_t (*sprite)[width], uint8_t transparent) {
     for (int h = 0; h < height; h++) {
         for (int w = 0; w < width; w++) {
-            drawPixel(VGA, x + w, y + h, sprite[h][w]);
+            uint8_t color = sprite[h][w];
+            if (color == transparent) continue;
+            VGA[(x + w) + (screenWidth * (y + h))] = color;
         }
     }
 }
 
 // Draw a sprite with resolution width * height, scaled with scale_factor, with center at coordinates (x, y)
-void drawScaledSprite(volatile char *VGA, int x, int y, int32_t scale_factor, int width, int height, const uint8_t (*sprite)[width]) {
+void draw_scaled_sprite(volatile char *VGA, int x, int y, int32_t depth, int32_t scale_factor, int width, int height, const uint8_t (*sprite)[width]) {
+    // Make sure scale factor is in bounds: 0 < scale_factor < 2
     if (scale_factor <= 0) return;
+    if (scale_factor >= INT_TO_F(2)) scale_factor = INT_TO_F(2);
 
+    // Calculate scaled dimensions
     int32_t scaled_width = F_MUL(INT_TO_F(width), scale_factor);
     int32_t scaled_height = F_MUL(INT_TO_F(height), scale_factor);
+    int draw_width = F_TO_INT(scaled_width);
+    int draw_height = F_TO_INT(scaled_height);
+    if (draw_width <= 0 || draw_height <= 0) return;
 
-    x = x - F_TO_INT(F_DIV(scaled_width, INT_TO_F(2)));
-    y = y - F_TO_INT(F_DIV(scaled_height, INT_TO_F(2)));
-
+    // Calculate bounds (including centering the sprite)
+    int start_x = x - (draw_width / 2);
+    int start_y = y - (draw_height / 2);
+    int w_start = (start_x < 0) ? -start_x : 0;
+    int w_end = (start_x + draw_width > screenWidth) ? (screenWidth - start_x) : draw_width;
+    int h_start = (start_y < 0) ? -start_y : 0;
+    int h_end = (start_y + draw_height > screenHeight) ? (screenHeight - start_y) : draw_height;
+    
+    // Calculate size of steps in the sprite array
+    // scale_factor < 1 means skipping over pixels (larger steps)
+    // scale_factor > 1 means reading the same sprite pixel multiple times (smaller steps)
     int32_t step_x = F_DIV(INT_TO_F(width), scaled_width);
     int32_t step_y = F_DIV(INT_TO_F(height), scaled_height);
+    if (step_x <= 0) step_x = 1;
+    if (step_y <= 0) step_y = 1;
+    int32_t current_step_x = (start_x < 0) ? (F_MUL(step_x, INT_TO_F(w_start))) : 0;
+    int32_t start_step_y = (start_y < 0) ? (F_MUL(step_y, INT_TO_F(h_start))) : 0;
+    int32_t current_step_y = start_step_y;
 
-    for (int h = 0; h < F_TO_INT(scaled_height); h++) {
-        for (int w = 0; w < F_TO_INT(scaled_width); w++) {
-            int sprite_x = F_TO_INT(F_MUL(INT_TO_F(w), step_x));
-            int sprite_y = F_TO_INT(F_MUL(INT_TO_F(h), step_y));
-            drawPixel(VGA, x + w, y + h, sprite[sprite_y][sprite_x]);
+    // Draw sprite on screen
+    for (int w = w_start; w < w_end; w++) {
+        int screen_x = start_x + w;
+
+        // Check if wall or sprite is closer to player
+        if (depth >= line_depths[screen_x]) continue;
+
+        // Fixate x index and paint a whole vertical line
+        int sprite_x = F_TO_INT(current_step_x);
+        if (sprite_x >= width) sprite_x = width - 1;
+        current_step_y = start_step_y;
+        for (int h = h_start; h < h_end; h++) {
+            int screen_y = start_y + h;
+            int sprite_y = F_TO_INT(current_step_y);
+            if (sprite_y >= height) sprite_y = height - 1;
+            VGA[screen_x + (screenWidth * screen_y)] = sprite[sprite_y][sprite_x];
+            current_step_y += step_y;
         }
+        current_step_x += step_x;
     }
 }
 
 // Draw an enemy at a specific position on the map
-void draw_enemy(vector2D enemy_pos) {
-    
+void draw_enemy(volatile char *VGA, struct vector2D enemy_pos) {
+    struct vector2D relative_coords = {
+        .x = F_SUB(enemy_pos.x, player_pos.x),
+        .y = F_SUB(enemy_pos.y, player_pos.y)
+    };
+    // Translate to camera coordinates using inverse camera matrix which simplifies to
+    //                       [camera_dir.y  -camera_dir.x]
+    // 1/-fov_scale factor * [-plane.y      plane.x      ]
+    int32_t det = F_DIV(INT_TO_F(1), -fov_scale_factor);
+    struct vector2D camera_coords = {
+        .x = F_MUL(det, F_ADD(F_MUL(camera_dir.y, relative_coords.x), F_MUL(-camera_dir.x, relative_coords.y))),
+        .y = F_MUL(det, F_ADD(F_MUL(-camera_plane.y, relative_coords.x), F_MUL(camera_plane.x, relative_coords.y)))
+    };
+    // Enemy is behind the player
+    if (camera_coords.y <= 0) return;
+    // x = (screenWidth / 2) * (1 + (camera_coords.x / camera_coords.y)
+    int x = F_TO_INT(F_MUL(F_DIV(INT_TO_F(screenWidth), INT_TO_F(2)), F_ADD(INT_TO_F(1), F_DIV(camera_coords.x, camera_coords.y))));
+    // camera_coords.y represents perpendicular distance from camera plane to enemy
+    int32_t scale_factor = F_DIV(INT_TO_F(1), camera_coords.y);
+
+    draw_scaled_sprite(VGA, x, screenHeight / 2, camera_coords.y, scale_factor, ENEMY_SPRITE_WIDTH, ENEMY_SPRITE_HEIGHT, enemy_sprite);
 }
 
-// Fill buffer with background color
+// Draw the player weapon
+void draw_weapon(volatile char *VGA, int fire) {
+    if (fire == 1) {
+        int muzzle_x = (screenWidth - MUZZLE_FLASH_SPRITE_WIDTH) / 2;
+        int muzzle_y = 95; // y = 95 makes muzzle appear in line with the weapon sprite
+        draw_sprite(VGA, muzzle_x, muzzle_y, MUZZLE_FLASH_SPRITE_WIDTH, MUZZLE_FLASH_SPRITE_HEIGHT, muzzle_flash_sprite, MUZZLE_FLASH_TRANSPARENT_COLOR);
+    }
+    draw_sprite(VGA, 0, screenHeight - WEAPON_SPRITE_HEIGHT, WEAPON_SPRITE_WIDTH, WEAPON_SPRITE_HEIGHT, weapon_sprite, WEAPON_TRANSPARENT_COLOR);
+}
+
+// Fill buffer with ground and roof color
 void reset_buf(volatile char *VGA) {
-    for (int i = 0; i < screenWidth * screenHeight; i++) VGA[i] = backgroundColor;
+    int length = screenWidth * screenHeight;
+    for (int i = 0; i < length / 2; i++) VGA[i] = roofColor;
+    for (int i = length / 2; i < length; i++) VGA[i] = groundColor;
 }
 
 void display_screen(Player *player) {
@@ -176,22 +241,24 @@ void display_screen(Player *player) {
     player_pos.y = (*player).y;
     camera_dir.x = (*player).dir_x;
     camera_dir.y = (*player).dir_y;
-    int32_t fov_scale_factor = F_DIV(INT_TO_F(2), INT_TO_F(3));
     camera_plane.x = F_MUL(fov_scale_factor, -camera_dir.y);
     camera_plane.y = F_MUL(fov_scale_factor, camera_dir.x);
 
+    // TODO: load enemy position
+    enemy_pos.x = INT_TO_F(3);
+    enemy_pos.y = INT_TO_F(4);
     // Reset current buffer (the one not in frame)
     volatile char *VGA = (draw_buf == 1) ? VGA_buf1 : VGA_buf2;
     reset_buf(VGA);
     
     // Paint walls with raycasting
     for (int i = 0; i < screenWidth; i++) {
-        drawLine(VGA, i, send_ray(i));
+        draw_line(VGA, i, send_ray(i));
     }
 
     // Paint sprites
-    int32_t scale_factor = F_DIV(INT_TO_F(1), INT_TO_F(2));
-    drawScaledSprite(VGA, screenWidth/2, screenHeight/2, scale_factor, ENEMY_SPRITE_WIDTH, ENEMY_SPRITE_HEIGHT, enemy_sprite);
+    draw_enemy(VGA, enemy_pos);
+    draw_weapon(VGA, 0);
 
     // Swap buffers. Any write to buffer triggers a swap with back_buffer
     *back_buf = (unsigned int)((draw_buf == 1) ? VGA_buf1 : VGA_buf2);
