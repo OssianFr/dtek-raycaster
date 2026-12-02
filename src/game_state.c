@@ -1,6 +1,7 @@
 #include "fixed.h"
 #include "game_state.h"
 #include "worldMap.h"
+#include "dtekv-lib.h"
 
 GameState game_state_update(Player *player) {
 
@@ -11,9 +12,9 @@ GameState game_state_update(Player *player) {
     //convert player position to map coordinates
     int player_x = F_TO_INT((*player).x);
     int player_y = F_TO_INT((*player).y);
-
+    
     //win condition
-    if (player_x == mapExitX && player_y == mapExitY) {
+    if (worldMap[player_x][player_y] == 2) {
         return WON;
     }
 

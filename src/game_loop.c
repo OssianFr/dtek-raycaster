@@ -47,7 +47,7 @@ static void update_game(unsigned int delta_ms) {
 }
 
 static void render_frame(void) {
-    display_screen(&player);
+    display_screen(&player, &enemy);
 }
 
 void game_loop(void) {
@@ -75,6 +75,14 @@ void game_loop(void) {
             pending_ticks--;
         }
 
+        if (game_state == WON) {
+            show_victory_screen();
+            break;
+        }
+        if (game_state == LOST) {
+            show_death_screen();
+            break;
+        }
         render_frame();
     }
 }

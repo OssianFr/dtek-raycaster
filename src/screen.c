@@ -2,6 +2,7 @@
 #include "worldMap.h"
 #include "fixed.h"
 #include "player.h"
+#include "enemy.h"
 #include "dtekv-lib.h"
 #include "sprites.h"
 
@@ -13,6 +14,8 @@
 
 int draw_buf = 2;
 int side;
+int draw_exit_color;
+int flash = 0;
 int32_t fov_scale_factor = F_DIV(INT_TO_F(2), INT_TO_F(3));
 int32_t line_depths[screenWidth];
 
@@ -93,7 +96,17 @@ int32_t send_ray(int x) {
             side = 1;
         }
         // Check for collision
-        if (worldMap[map.x][map.y] > 0) hit = 1;
+        int tile = worldMap[map.x][map.y];
+        if (tile > 0) {
+            hit = 1;
+            // Mark if we hit the exit
+            if (tile == 2) {
+                draw_exit_color = 1;
+            }
+            else {
+                draw_exit_color = 0;
+            }
+        }
     }
 
     // Calculate the perpendicular wall distance instead of euclidian distance to avoid fisheye effect
@@ -120,7 +133,10 @@ void draw_line(volatile char *VGA, int x, int32_t perpWallDist) {
     if (drawEnd > screenHeight) drawEnd = screenHeight;
 
     // Chose the color
-    int color = (side == 0) ? wallColor : wallShadedColor;
+    
+    int color;
+    if (draw_exit_color) color = exitColor;
+    else color = (side == 0) ? wallColor : wallShadedColor;
 
     // Draw the line in the current buffer
     for (int i = drawStart; i < drawEnd; i++) {
@@ -219,13 +235,17 @@ void draw_enemy(volatile char *VGA, struct vector2D enemy_pos) {
 }
 
 // Draw the player weapon
-void draw_weapon(volatile char *VGA, int fire) {
-    if (fire == 1) {
+void draw_weapon(volatile char *VGA, int flash) {
+    if (flash == 1) {
         int muzzle_x = (screenWidth - MUZZLE_FLASH_SPRITE_WIDTH) / 2;
         int muzzle_y = 95; // y = 95 makes muzzle appear in line with the weapon sprite
         draw_sprite(VGA, muzzle_x, muzzle_y, MUZZLE_FLASH_SPRITE_WIDTH, MUZZLE_FLASH_SPRITE_HEIGHT, muzzle_flash_sprite, MUZZLE_FLASH_TRANSPARENT_COLOR);
     }
     draw_sprite(VGA, 0, screenHeight - WEAPON_SPRITE_HEIGHT, WEAPON_SPRITE_WIDTH, WEAPON_SPRITE_HEIGHT, weapon_sprite, WEAPON_TRANSPARENT_COLOR);
+}
+
+void draw_muzzle_flash(void) {
+    flash = 1;
 }
 
 // Fill buffer with ground and roof color
@@ -235,7 +255,7 @@ void reset_buf(volatile char *VGA) {
     for (int i = length / 2; i < length; i++) VGA[i] = groundColor;
 }
 
-void display_screen(Player *player) {
+void display_screen(Player *player, Enemy *enemy) {
     // Load player position and direction
     player_pos.x = (*player).x;
     player_pos.y = (*player).y;
@@ -244,9 +264,10 @@ void display_screen(Player *player) {
     camera_plane.x = F_MUL(fov_scale_factor, -camera_dir.y);
     camera_plane.y = F_MUL(fov_scale_factor, camera_dir.x);
 
-    // TODO: load enemy position
-    enemy_pos.x = INT_TO_F(3);
-    enemy_pos.y = INT_TO_F(4);
+    // Load enemy position
+    enemy_pos.x = (*enemy).x;
+    enemy_pos.y = (*enemy).y;
+
     // Reset current buffer (the one not in frame)
     volatile char *VGA = (draw_buf == 1) ? VGA_buf1 : VGA_buf2;
     reset_buf(VGA);
@@ -258,7 +279,8 @@ void display_screen(Player *player) {
 
     // Paint sprites
     draw_enemy(VGA, enemy_pos);
-    draw_weapon(VGA, 0);
+    draw_weapon(VGA, flash);
+    flash = 0;
 
     // Swap buffers. Any write to buffer triggers a swap with back_buffer
     *back_buf = (unsigned int)((draw_buf == 1) ? VGA_buf1 : VGA_buf2);
@@ -272,4 +294,21 @@ void display_screen(Player *player) {
     // Track current buffer in frame
     if (draw_buf == 1) draw_buf = 2;
     else               draw_buf = 1;
+}
+
+void show_victory_screen(void) {
+    volatile char *VGA = (draw_buf == 1) ? VGA_buf1 : VGA_buf2;
+    int y = (screenHeight - VICTORY_SCREEN_HEIGHT) / 2;
+    draw_sprite(VGA, 0, y, VICTORY_SCREEN_WIDTH, VICTORY_SCREEN_HEIGHT, victory_screen, VICTORY_TRANSPARENT_COLOR);
+    *back_buf = (unsigned int)((draw_buf == 1) ? VGA_buf1 : VGA_buf2);
+    *buf = 0;
+}
+
+void show_death_screen(void) {
+    volatile char *VGA = (draw_buf == 1) ? VGA_buf1 : VGA_buf2;
+    draw_scaled_sprite(VGA, screenWidth / 2, screenHeight / 4, INT_TO_F(0), INT_TO_F(2), ENEMY_SPRITE_WIDTH, ENEMY_SPRITE_HEIGHT, enemy_sprite);
+    int y = (screenHeight - DEATH_SCREEN_HEIGHT) / 2;
+    draw_sprite(VGA, 0, y, DEATH_SCREEN_WIDTH, DEATH_SCREEN_HEIGHT, death_screen, DEATH_TRANSPARENT_COLOR);
+    *back_buf = (unsigned int)((draw_buf == 1) ? VGA_buf1 : VGA_buf2);
+    *buf = 0;
 }

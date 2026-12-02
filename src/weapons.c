@@ -2,6 +2,7 @@
 #include "enemy.h"
 #include "weapons.h"
 #include "collision.h"
+#include "screen.h"
 
 void weapon_init(Weapon *weapon) {
     (*weapon).fire_cooldown = 0;
@@ -9,15 +10,15 @@ void weapon_init(Weapon *weapon) {
 
 static bool hits_enemy(Enemy *enemy, int32_t x, int32_t y) {
 
-    int32_t dx = x - (*enemy).x;
-    int32_t dy = y - (*enemy).y;
+    int32_t dx = F_SUB(x, (*enemy).x);
+    int32_t dy = F_SUB(y, (*enemy).y);
 
     int32_t radius = ENEMY_RADIUS;
 
     if (dx > radius || dx < -radius || dy > radius || dy < -radius) {
         return false;
     }
-    return (dx * dx + dy * dy) <= (radius * radius);
+    return (F_MUL(dx, dx) + F_MUL(dy, dy)) <= (F_MUL(radius, radius));
 }
 
 static void weapon_fire(Player *player, Enemy *enemy) {
@@ -48,9 +49,10 @@ void weapon_update(Weapon *weapon, Player *player, Enemy *enemy, bool fire, unsi
         (*weapon).fire_cooldown = 0;
     }
 
-    //fire if button is pressed and weapon si s ready to fire
+    //fire if button is pressed and weapon is ready to fire
     if (fire && (*weapon).fire_cooldown == 0) {
         weapon_fire(player, enemy);
         (*weapon).fire_cooldown = WEAPON_FIRE_COOLDOWN;
+        draw_muzzle_flash();
     }
 }

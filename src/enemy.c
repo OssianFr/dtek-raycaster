@@ -47,7 +47,7 @@ static bool enemy_path(Tile player_tile, Tile enemy_tile, Tile *next) {
         return false;
     }
 
-    //queu indices
+    //queue indices
     int head = 0;
     int tail = 0;
 
@@ -130,7 +130,7 @@ static void enemy_move(Enemy *enemy, int32_t target_x, int32_t target_y, unsigne
     if (collision_can_move(new_x, (*enemy).y, ENEMY_RADIUS)) {
         (*enemy).x = new_x;
     }
-     if (collision_can_move((*enemy).x, new_y, ENEMY_RADIUS)) {
+    if (collision_can_move((*enemy).x, new_y, ENEMY_RADIUS)) {
         (*enemy).y = new_y;
     }
 }
