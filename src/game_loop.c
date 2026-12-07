@@ -100,7 +100,6 @@ void render_scenario(int scenario_index) {
     print(": ");
 
     int player_x = 1; int player_y = 1;
-    int player_dir_x = 0; int player_dir_y = 0;
     int enemy_x = 30; int enemy_y = 30;
 
     switch(scenario_index) {
@@ -108,11 +107,9 @@ void render_scenario(int scenario_index) {
             print(" no visible enemies\n");
             break;
         case 2:
-            print(" visiable enemy far away\n");
-            player_dir_x = 30;
-            player_dir_y = 30;
-            enemy_x = 2;
-            enemy_y = 10;
+            print(" visible enemy far away\n");
+            enemy_x = 30;
+            enemy_y = 1;
             break;
         case 3:
             print(" visible enemy close up\n");
@@ -125,8 +122,6 @@ void render_scenario(int scenario_index) {
     }
 
     player_init(&player, INT_TO_F(player_x) + F_SCALE / 2, INT_TO_F(player_y) + F_SCALE / 2);
-    player.dir_x = direction_x[player_dir_x];
-    player.dir_y = direction_y[player_dir_y];
     enemy_init(&enemy, INT_TO_F(enemy_x) + F_SCALE / 20, INT_TO_F(enemy_y) + F_SCALE / 2);
     
     clear_counters();
