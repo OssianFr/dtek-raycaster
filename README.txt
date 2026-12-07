@@ -7,9 +7,9 @@ The objective of the game is to navigate and escape from a maze while running fr
 # Controls
 The player moves by using the swiches on the board:
 
-`sw 7: walk forwards`
+`sw 9: walk forwards`
 
-`sw 6: walk backwards`
+`sw 8: walk backwards`
 
 `sw 1: look left`
 
