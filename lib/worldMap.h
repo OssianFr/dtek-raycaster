@@ -1,4 +1,4 @@
-// Author: Ossian Franzén
+// Author: Ossian Franzén and Frans Nygren
 
 #ifndef WORLD_MAP_H
 #define WORLD_MAP_H

@@ -1,3 +1,5 @@
+// Author: Ossian Franzén
+
 #ifndef COUNTERS_H
 #define COUNTERS_H
 
