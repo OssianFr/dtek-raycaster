@@ -1,3 +1,5 @@
+// Author: Frans Nygren
+
 #ifndef DIRECTION_H
 #define DIRECTION_H
 

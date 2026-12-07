@@ -1,3 +1,5 @@
+// Author: Frans Nygren and Ossian Franzén
+
 #include "timer.h"
 #include "game_loop.h"
 #include "player.h"
@@ -8,6 +10,8 @@
 #include "enemy.h"
 #include "weapons.h"
 #include "game_state.h"
+#include "direction.h"
+#include "counters.h"
 #include "dtekv-lib.h"
 
 //set a limit to prevent falling behind in updates 
@@ -24,7 +28,7 @@ void game_init() {
     game_state = PLAYING;
     inputs = (Input){0};
     player_init(&player, INT_TO_F(mapStartX) + F_SCALE / 2, INT_TO_F(mapStartY) + F_SCALE / 2);
-    enemy_init(&enemy, INT_TO_F(6) + F_SCALE / 2, INT_TO_F(6) + F_SCALE / 2);
+    enemy_init(&enemy, INT_TO_F(enemyMapStartX) + F_SCALE / 2, INT_TO_F(enemyMapStartY) + F_SCALE / 2);
     weapon_init(&weapon);
     timer_init();
 }
@@ -51,6 +55,7 @@ static void render_frame(void) {
 }
 
 void game_loop(void) {
+    print("Game started\n");
     //get tick counter value
     unsigned int last_tick = timer_get_ticks();
     
@@ -85,7 +90,48 @@ void game_loop(void) {
         }
         render_frame();
     }
+    print("Game finished\n");
 }
 
+// Used for performance analysis
+void render_scenario(int scenario_index) {
+    print("Rendering scenario ");
+    print_dec(scenario_index);
+    print(": ");
 
+    int player_x = 1; int player_y = 1;
+    int player_dir_x = 0; int player_dir_y = 0;
+    int enemy_x = 30; int enemy_y = 30;
 
+    switch(scenario_index) {
+        case 1:
+            print(" no visible enemies\n");
+            break;
+        case 2:
+            print(" visiable enemy far away\n");
+            player_dir_x = 30;
+            player_dir_y = 30;
+            enemy_x = 2;
+            enemy_y = 10;
+            break;
+        case 3:
+            print(" visible enemy close up\n");
+            enemy_x = 2;
+            enemy_y = 1;
+            break;
+        default:
+            print(" unknown scenario, returning\n");
+            return;
+    }
+
+    player_init(&player, INT_TO_F(player_x) + F_SCALE / 2, INT_TO_F(player_y) + F_SCALE / 2);
+    player.dir_x = direction_x[player_dir_x];
+    player.dir_y = direction_y[player_dir_y];
+    enemy_init(&enemy, INT_TO_F(enemy_x) + F_SCALE / 20, INT_TO_F(enemy_y) + F_SCALE / 2);
+    
+    clear_counters();
+    render_frame();
+    Counters counters = (Counters){0};
+    read_counters(&counters);
+    print_counters(&counters);
+}

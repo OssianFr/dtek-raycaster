@@ -1,3 +1,5 @@
+// Author: Ossian Franzén
+
 #include "screen.h"
 #include "worldMap.h"
 #include "fixed.h"
@@ -34,7 +36,7 @@ int32_t abs(int32_t x) {
 }
 
 // Sends a ray from the x-coordinate x on the screen and returns the length perpendicular to the camera plane
-// Based on the algorithm presented in https://lodev.org/cgtutor/raycasting.html
+// Based on the algorithm presented here: https://lodev.org/cgtutor/raycasting.html
 int32_t send_ray(int x) {
     // Setup
 
@@ -311,4 +313,10 @@ void show_death_screen(void) {
     draw_sprite(VGA, 0, y, DEATH_SCREEN_WIDTH, DEATH_SCREEN_HEIGHT, death_screen, DEATH_TRANSPARENT_COLOR);
     *back_buf = (unsigned int)((draw_buf == 1) ? VGA_buf1 : VGA_buf2);
     *buf = 0;
+}
+
+void clear_screen(void) {
+    for (int i = 0; i < screenWidth * screenHeight * 2; i++) {
+        VGA_buf1[i] = 0;
+    }
 }

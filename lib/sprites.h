@@ -1,5 +1,4 @@
-// Sprites translated from png to 2D-array using dtekv-sprite-packer by Luracasmus
-// https://github.com/Luracasmus/dtekv-sprite-packer
+// Author: Ossian Franzén
 
 #ifndef SPRITES_H
 #define SPRITES_H

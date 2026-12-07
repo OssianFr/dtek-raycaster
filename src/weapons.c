@@ -1,3 +1,5 @@
+// Author: Frans Nygren
+
 #include "player.h"
 #include "enemy.h"
 #include "weapons.h"

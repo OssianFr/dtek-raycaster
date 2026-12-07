@@ -1,3 +1,5 @@
+// Author: Frans Nygren
+
 #include "collision.h"
 #include "worldMap.h"
 //#include "map.h"  NEED MAP FILE

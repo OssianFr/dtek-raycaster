@@ -1,3 +1,5 @@
+// Author: Frans Nygren
+
 #include "fixed.h"
 #include "game_state.h"
 #include "worldMap.h"

@@ -1,3 +1,5 @@
+// Author: Frans Nygren
+
 #ifndef PLAYER_H
 #define PLAYER_H
 #define PLAYER_MAX_HEALTH 100

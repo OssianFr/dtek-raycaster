@@ -1,3 +1,5 @@
+// Author: Frans Nygren and Ossian Franzén
+
 #ifndef FIXED_H
 #define FIXED_H
 

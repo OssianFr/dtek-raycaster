@@ -1,3 +1,5 @@
+// Author: Ossian Franzén
+
 #ifndef SCREEN_H
 #define SCREEN_H
 #define screenWidth 320
@@ -16,5 +18,6 @@ void display_screen(Player *player, Enemy *enemy);
 void show_victory_screen(void);
 void show_death_screen(void);
 void draw_muzzle_flash(void);
+void clear_screen(void);
 
 #endif

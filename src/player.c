@@ -1,3 +1,5 @@
+// Author: Frans Nygren
+
 #include "fixed.h"
 #include "player.h"
 #include "direction.h"

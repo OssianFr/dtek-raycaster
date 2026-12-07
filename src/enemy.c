@@ -1,3 +1,5 @@
+// Author: Frans Nygren
+
 #include "enemy.h"
 #include "collision.h"
 #include "worldMap.h"

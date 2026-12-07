@@ -1,3 +1,5 @@
+// Author: Frans Nygren and Ossian Franzén
+
 #include "input.h"
 
 #define move_forwards_sw 9

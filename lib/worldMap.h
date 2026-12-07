@@ -1,9 +1,13 @@
+// Author: Ossian Franzén
+
 #ifndef WORLD_MAP_H
 #define WORLD_MAP_H
 #define mapWidth 32
 #define mapHeight 33
 #define mapStartX 1
 #define mapStartY 1
+#define enemyMapStartX 6
+#define enemyMapStartY 6
 
 static const int worldMap[mapHeight][mapWidth] =
 {

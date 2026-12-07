@@ -1,3 +1,5 @@
+// Author: Frans Nygren
+
 #include <stdbool.h>
 #include "player.h"
 #include "fixed.h"

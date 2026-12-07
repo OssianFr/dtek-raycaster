@@ -1,3 +1,5 @@
+// Author: Frans Nygren
+
 #ifndef INPUT_H
 #define INPUT_H
 
@@ -10,5 +12,7 @@ typedef struct {
 } Input;
 
 void get_inputs(Input *inputs);
+int get_sw(void);
+int get_btn(void);
 
 #endif

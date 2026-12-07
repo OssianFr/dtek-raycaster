@@ -1,3 +1,5 @@
+// Author: Frans Nygren
+
 #include "timer.h"
 #define TIMER_IRQ 16
 
